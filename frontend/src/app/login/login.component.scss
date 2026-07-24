@@ -1,0 +1,318 @@
+/*!
+ * Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.
+ * SPDX-License-Identifier: MIT
+ */
+
+@use '../../styles/variables' as *;
+
+/* ─── Full-Page Layout ─────────────────────────────────── */
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 40%, #16213e 100%);
+  position: relative;
+  overflow: hidden;
+  padding: 24px;
+  font-family: 'Roboto', sans-serif;
+}
+
+/* Animated ambient blobs */
+.auth-page::before {
+  content: '';
+  position: absolute;
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(249, 115, 22, 0.12) 0%, transparent 70%);
+  top: -120px;
+  right: -120px;
+  border-radius: 50%;
+  animation: pulse-glow 6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.auth-page::after {
+  content: '';
+  position: absolute;
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.08) 0%, transparent 70%);
+  bottom: -100px;
+  left: -100px;
+  border-radius: 50%;
+  animation: pulse-glow 8s ease-in-out infinite reverse;
+  pointer-events: none;
+}
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.6; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+
+/* ─── Glass Card ─────────────────────────────────────────── */
+.auth-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 440px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 24px;
+  backdrop-filter: blur(20px);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255,255,255,0.04);
+  padding: 40px 36px;
+  animation: card-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(24px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ─── Branding ───────────────────────────────────────────── */
+.brand-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+.brand-logo {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 12px rgba(249, 115, 22, 0.4));
+}
+
+.brand-title {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #f1f5f9;
+  letter-spacing: -0.3px;
+  margin: 0;
+}
+
+.brand-subtitle {
+  font-size: 0.82rem;
+  color: #64748b;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+/* ─── Divider ─────────────────────────────────────────────── */
+.section-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+
+  .divider-line {
+    flex: 1;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  .divider-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #475569;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+}
+
+/* ─── Error Banner ───────────────────────────────────────── */
+.error-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  color: #fca5a5;
+  font-size: 0.85rem;
+  animation: fade-in 0.25s ease;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── Form ────────────────────────────────────────────────── */
+.form-container {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Override Angular Material field colors for dark theme */
+::ng-deep .auth-card {
+  .mat-mdc-form-field {
+    --mdc-outlined-text-field-outline-color: rgba(255,255,255,0.15);
+    --mdc-outlined-text-field-hover-outline-color: rgba(249, 115, 22, 0.5);
+    --mdc-outlined-text-field-focus-outline-color: #f97316;
+    --mdc-outlined-text-field-label-text-color: #94a3b8;
+    --mdc-outlined-text-field-input-text-color: #f1f5f9;
+    --mdc-outlined-text-field-caret-color: #f97316;
+    width: 100%;
+  }
+
+  .mat-mdc-form-field-subscript-wrapper { display: none; }
+
+  mat-error {
+    font-size: 0.75rem;
+    color: #f87171;
+  }
+}
+
+/* ─── Forgot password link ────────────────────────────────── */
+.forgot-pw-row {
+  display: flex;
+  justify-content: flex-end;
+  margin: -4px 0 8px;
+}
+
+.link-subtle {
+  font-size: 0.8rem;
+  color: #64748b;
+  text-decoration: none;
+  transition: color 0.2s;
+
+  &:hover { color: #f97316; }
+}
+
+/* ─── Submit Button ─────────────────────────────────────── */
+.submit-btn {
+  width: 100%;
+  height: 48px !important;
+  border-radius: 12px !important;
+  font-size: 0.95rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.5px;
+  margin-top: 8px;
+  background: linear-gradient(135deg, #f97316, #ef4444) !important;
+  color: white !important;
+  transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s !important;
+  box-shadow: 0 4px 20px rgba(249, 115, 22, 0.35) !important;
+
+  &:hover:not([disabled]) {
+    opacity: 0.9;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 28px rgba(249, 115, 22, 0.45) !important;
+  }
+
+  &:active:not([disabled]) { transform: translateY(0); }
+
+  &[disabled] {
+    opacity: 0.4 !important;
+    background: rgba(249, 115, 22, 0.3) !important;
+    box-shadow: none !important;
+  }
+
+  mat-icon {
+    margin-right: 8px;
+    font-size: 20px;
+    height: 20px;
+    width: 20px;
+  }
+}
+
+/* ─── Remember Me ────────────────────────────────────────── */
+::ng-deep .auth-card mat-checkbox {
+  margin: 10px 0 4px;
+  color: #94a3b8;
+  font-size: 0.85rem;
+
+  .mdc-checkbox__background { border-color: rgba(255,255,255,0.2) !important; }
+  .mdc-checkbox--selected .mdc-checkbox__background { background: #f97316 !important; border-color: #f97316 !important; }
+}
+
+/* ─── OR Divider (Google OAuth) ─────────────────────────── */
+.oauth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0;
+  color: #475569;
+  font-size: 0.8rem;
+
+  &::before, &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(255,255,255,0.08);
+  }
+}
+
+/* ─── Google Button ─────────────────────────────────────── */
+.google-button {
+  width: 100% !important;
+  height: 44px !important;
+  border-radius: 10px !important;
+  border-color: rgba(255,255,255,0.12) !important;
+  color: #e2e8f0 !important;
+  font-size: 0.88rem !important;
+  transition: background 0.2s, border-color 0.2s !important;
+
+  &:hover {
+    background: rgba(255,255,255,0.06) !important;
+    border-color: rgba(255,255,255,0.25) !important;
+  }
+}
+
+/* ─── Footer Link ────────────────────────────────────────── */
+.auth-footer {
+  text-align: center;
+  margin-top: 28px;
+  font-size: 0.85rem;
+  color: #475569;
+
+  a {
+    color: #f97316;
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.2s;
+
+    &:hover { color: #fb923c; text-decoration: underline; }
+  }
+}
+
+/* ─── Session Info Banner ────────────────────────────────── */
+.session-info-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(59, 130, 246, 0.08);
+  border: 1px solid rgba(59, 130, 246, 0.2);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 24px;
+  color: #93c5fd;
+  font-size: 0.8rem;
+  line-height: 1.4;
+
+  mat-icon {
+    font-size: 18px;
+    height: 18px;
+    width: 18px;
+    flex-shrink: 0;
+    color: #60a5fa;
+  }
+}
+
+/* ─── Responsive ─────────────────────────────────────────── */
+@media (max-width: 480px) {
+  .auth-card {
+    padding: 28px 20px;
+    border-radius: 16px;
+  }
+
+  .brand-title { font-size: 1.3rem; }
+}

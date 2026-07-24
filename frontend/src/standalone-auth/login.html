@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors. SPDX-License-Identifier: MIT -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign In - OWASP Juice Shop</title>
+<meta name="description" content="Sign in to your OWASP Juice Shop account to access the security training platform and track your challenge progress.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--or:#f97316;--or2:#fb923c;--re:#ef4444;--bl:#3b82f6;--s1:#f1f5f9;--s4:#94a3b8;--s5:#64748b;--s6:#475569}
+html,body{height:100%;font-family:"Inter",sans-serif}
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0f0f1a 0%,#1a1a2e 40%,#16213e 100%);position:relative;overflow:hidden;padding:24px}
+body::before{content:"";position:fixed;width:600px;height:600px;background:radial-gradient(circle,rgba(249,115,22,.14),transparent 70%);top:-180px;right:-180px;border-radius:50%;animation:pulse 7s ease-in-out infinite;pointer-events:none}
+body::after{content:"";position:fixed;width:500px;height:500px;background:radial-gradient(circle,rgba(59,130,246,.09),transparent 70%);bottom:-140px;left:-140px;border-radius:50%;animation:pulse 9s ease-in-out infinite reverse;pointer-events:none}
+@keyframes pulse{0%,100%{opacity:.6;transform:scale(1)}50%{opacity:1;transform:scale(1.1)}}
+.particle{position:fixed;border-radius:50%;animation:float linear infinite;pointer-events:none}
+@keyframes float{0%{transform:translateY(100vh) rotate(0);opacity:0}10%,90%{opacity:1}100%{transform:translateY(-100px) rotate(720deg);opacity:0}}
+.card{position:relative;z-index:10;width:100%;max-width:460px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:28px;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 32px 72px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08);padding:44px 40px 36px;animation:slideUp .55s cubic-bezier(.16,1,.3,1) both}
+@keyframes slideUp{from{opacity:0;transform:translateY(32px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+.brand{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:30px}
+.brand-icon{width:68px;height:68px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:36px;animation:iconPop .6s .2s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes iconPop{from{opacity:0;transform:scale(.6) rotate(-12deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+.brand-name{font-size:1.7rem;font-weight:800;color:var(--s1);letter-spacing:-.5px}
+.brand-tag{font-size:.73rem;font-weight:500;color:var(--s5);letter-spacing:1.5px;text-transform:uppercase}
+.divider{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+.divider-line{flex:1;height:1px;background:rgba(255,255,255,.08)}
+.divider-text{font-size:.7rem;font-weight:600;color:var(--s6);letter-spacing:1.2px;text-transform:uppercase;white-space:nowrap}
+.info-banner{display:flex;align-items:flex-start;gap:10px;background:rgba(59,130,246,.09);border:1px solid rgba(59,130,246,.22);border-radius:12px;padding:12px 14px;margin-bottom:24px;color:#93c5fd;font-size:.79rem;line-height:1.5}
+.alert{display:none;align-items:center;gap:8px;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:.83rem;animation:fadeDown .25s ease}
+.alert.err{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.3);color:#fca5a5}
+.alert.suc{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.3);color:#86efac}
+.alert.show{display:flex}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.form{display:flex;flex-direction:column;gap:14px}
+.fg{display:flex;flex-direction:column;gap:5px}
+label{font-size:.78rem;font-weight:600;color:var(--s4);letter-spacing:.3px}
+.iw{position:relative;display:flex;align-items:center}
+.iw .mi{position:absolute;left:14px;font-size:20px;color:var(--s5);pointer-events:none;transition:color .2s}
+.iw:focus-within .mi{color:var(--focus-clr,var(--or))}
+input[type=email],input[type=password],input[type=text],select{width:100%;padding:13px 44px 13px 42px;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.12);border-radius:12px;color:var(--s1);font-family:"Inter",sans-serif;font-size:.92rem;outline:none;transition:border-color .2s,box-shadow .2s,background .2s;-webkit-appearance:none;appearance:none}
+select{cursor:pointer}
+select option{background:#1a1a2e;color:var(--s1)}
+input::placeholder{color:var(--s6)}
+input:focus,select:focus{border-color:var(--focus-clr,var(--or));box-shadow:0 0 0 3px rgba(var(--focus-rgb,249,115,22),.15);background:rgba(255,255,255,.08)}
+.tpw{position:absolute;right:12px;background:none;border:none;cursor:pointer;color:var(--s5);display:flex;align-items:center;padding:4px;border-radius:6px;transition:color .2s}
+.tpw:hover{color:var(--or)}
+.fe{display:none;font-size:.73rem;color:#f87171;margin-top:2px}
+.fe.show{display:block}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:-4px}
+.rem-wrap{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+.rem-wrap input{display:none}
+.cc{width:18px;height:18px;border:1.5px solid rgba(255,255,255,.2);border-radius:5px;display:flex;align-items:center;justify-content:center;transition:border-color .2s,background .2s;flex-shrink:0}
+.rem-wrap input:checked + .cc{background:var(--or);border-color:var(--or)}
+.cc .mi{font-size:13px;color:white;display:none}
+.rem-wrap input:checked + .cc .mi{display:block}
+.rem-label,.fp{font-size:.8rem;color:var(--s5)}
+.fp{text-decoration:none;transition:color .2s}
+.fp:hover{color:var(--or)}
+.btn-s{width:100%;height:50px;border:none;border-radius:14px;cursor:pointer;font-family:"Inter",sans-serif;font-size:.95rem;font-weight:700;letter-spacing:.4px;color:white;transition:opacity .2s,transform .15s,box-shadow .2s;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px;position:relative;overflow:hidden}
+.btn-s::before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.15),transparent);opacity:0;transition:opacity .2s}
+.btn-s:hover::before{opacity:1}
+.btn-s:hover{transform:translateY(-2px)}
+.btn-s:active{transform:translateY(0)}
+.btn-s:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none!important}
+.btn-s .mi{font-size:20px}
+.spin{display:none;width:20px;height:20px;border:2.5px solid rgba(255,255,255,.3);border-top-color:white;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.btn-s.loading .spin{display:block}
+.btn-s.loading .lbl{display:none}
+.or-div{display:flex;align-items:center;gap:12px;color:var(--s6);font-size:.78rem}
+.or-div::before,.or-div::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.08)}
+.btn-g{width:100%;height:46px;border:1.5px solid rgba(255,255,255,.12);border-radius:12px;background:rgba(255,255,255,.04);color:#e2e8f0;font-family:"Inter",sans-serif;font-size:.88rem;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:background .2s,border-color .2s,transform .15s}
+.btn-g:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.25);transform:translateY(-1px)}
+.glogo{width:20px;height:20px;flex-shrink:0}
+.footer{text-align:center;margin-top:26px;font-size:.84rem;color:var(--s6)}
+.footer a{color:var(--or);text-decoration:none;font-weight:700;transition:color .2s}
+.footer a:hover{color:var(--or2);text-decoration:underline}
+.sec-box{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.sec-label{display:flex;align-items:center;gap:6px;font-size:.7rem;font-weight:600;color:var(--s6);letter-spacing:1px;text-transform:uppercase;margin-bottom:2px}
+.sec-label .mi{font-size:16px;color:var(--or)}
+.pw-strength{height:4px;border-radius:2px;margin-top:4px;transition:width .4s,background .4s}
+@media(max-width:480px){.card{padding:32px 22px 28px;border-radius:20px}.brand-name{font-size:1.4rem}}
+.brand-icon{background:linear-gradient(135deg,rgba(249,115,22,.25),rgba(239,68,68,.2));border:1px solid rgba(249,115,22,.35);filter:drop-shadow(0 4px 20px rgba(249,115,22,.45))}
+.btn-login{background:linear-gradient(135deg,var(--or),var(--re));box-shadow:0 6px 24px rgba(249,115,22,.38)}
+.btn-login:hover{box-shadow:0 10px 32px rgba(249,115,22,.5)}
+</style>
+</head>
+<body>
+<div class="particle" style="width:6px;height:6px;left:12%;animation-duration:18s;animation-delay:0s;background:rgba(249,115,22,.2)"></div>
+<div class="particle" style="width:4px;height:4px;left:38%;animation-duration:22s;animation-delay:5s;background:rgba(249,115,22,.15)"></div>
+<div class="particle" style="width:7px;height:7px;left:58%;animation-duration:15s;animation-delay:2s;background:rgba(59,130,246,.15)"></div>
+<div class="particle" style="width:5px;height:5px;left:80%;animation-duration:25s;animation-delay:9s;background:rgba(249,115,22,.12)"></div>
+<div class="card" role="main">
+  <div class="brand">
+    <div class="brand-icon">&#x1F9C3;</div>
+    <h1 class="brand-name">Juice Shop</h1>
+    <p class="brand-tag">Security Training Platform</p>
+  </div>
+  <div class="divider"><div class="divider-line"></div><span class="divider-text">Sign in to your session</span><div class="divider-line"></div></div>
+  <div class="info-banner">
+    <span class="material-icons mi">info</span>
+    <span>Each account tracks challenge progress independently. Log in to see your personal results.</span>
+  </div>
+  <div class="alert err" id="errBanner" role="alert" aria-live="polite">
+    <span class="material-icons">error_outline</span><span id="errTxt"></span>
+  </div>
+  <div class="alert suc" id="sucBanner" role="status">
+    <span class="material-icons">check_circle</span><span id="sucTxt">Login successful! Redirecting...</span>
+  </div>
+  <form class="form" id="loginForm" novalidate>
+    <div class="fg">
+      <label for="email">Email address</label>
+      <div class="iw">
+        <span class="material-icons mi">mail_outline</span>
+        <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" aria-label="Email address" required>
+      </div>
+      <span class="fe" id="emailErr">Please enter a valid email address.</span>
+    </div>
+    <div class="fg">
+      <label for="password">Password</label>
+      <div class="iw">
+        <span class="material-icons mi">lock_outline</span>
+        <input type="password" id="password" name="password" placeholder="Password" autocomplete="current-password" aria-label="Password" required>
+        <button type="button" class="tpw" id="tpw" aria-label="Toggle password visibility">
+          <span class="material-icons" id="tpwIcon">visibility</span>
+        </button>
+      </div>
+      <span class="fe" id="pwErr">Password is required.</span>
+    </div>
+    <div class="row">
+      <label class="rem-wrap" for="remMe">
+        <input type="checkbox" id="remMe">
+        <div class="cc"><span class="material-icons mi">check</span></div>
+        <span class="rem-label">Remember me</span>
+      </label>
+      <a href="#/forgot-password" class="fp">Forgot password?</a>
+    </div>
+    <button type="submit" class="btn-s btn-login" id="loginBtn" aria-label="Sign in">
+      <div class="spin" aria-hidden="true"></div>
+      <span class="lbl" style="display:flex;align-items:center;gap:8px">
+        <span class="material-icons mi">exit_to_app</span>Sign In
+      </span>
+    </button>
+    <div class="or-div">or</div>
+    <button type="button" class="btn-g" id="gBtn" aria-label="Sign in with Google">
+      <svg class="glogo" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+  <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+  <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+  <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+  <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+</svg>Continue with Google
+    </button>
+  </form>
+  <div class="footer">Don't have an account? <a href="register.html">Create one free</a></div>
+</div>
+<script>
+var BASE=window.location.origin;
+function show(id,cls,on){document.getElementById(id).classList.toggle(cls,on)}
+function err(m){document.getElementById("errTxt").textContent=m;show("errBanner","show",true);show("sucBanner","show",false)}
+function hideErr(){show("errBanner","show",false)}
+function suc(m){document.getElementById("sucTxt").textContent=m;show("sucBanner","show",true);hideErr()}
+function loading(on){var b=document.getElementById("loginBtn");b.classList.toggle("loading",on);b.disabled=on}
+var saved=localStorage.getItem("juice_email");
+if(saved){document.getElementById("email").value=saved;document.getElementById("remMe").checked=true}
+if(localStorage.getItem("token")){window.location.href="/#/progress"}
+document.getElementById("tpw").onclick=function(){
+  var p=document.getElementById("password"),i=document.getElementById("tpwIcon");
+  if(p.type==="password"){p.type="text";i.textContent="visibility_off"}
+  else{p.type="password";i.textContent="visibility"}
+};
+document.getElementById("email").onfocus=hideErr;
+document.getElementById("password").onfocus=hideErr;
+document.getElementById("loginForm").onsubmit=function(e){
+  e.preventDefault();hideErr();
+  var em=document.getElementById("email"),pw=document.getElementById("password"),rem=document.getElementById("remMe").checked;
+  var ee=document.getElementById("emailErr"),pe=document.getElementById("pwErr");
+  ee.classList.remove("show");pe.classList.remove("show");
+  var ok=true;
+  if(!em.value||!/\S+@\S+\.\S+/.test(em.value)){ee.classList.add("show");if(ok)em.focus();ok=false}
+  if(!pw.value){pe.classList.add("show");if(ok)pw.focus();ok=false}
+  if(!ok)return;
+  loading(true);
+  fetch(BASE+"/rest/user/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:em.value,password:pw.value})})
+    .then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d}})})
+    .then(function(res){
+      if(!res.ok){var d=res.d;if(d&&(d.status==="totp_token_required"||(d.data&&d.data.status==="totp_token_required"))){var t=d.data&&d.data.tmpToken;if(t)localStorage.setItem("totp_tmp_token",t);window.location.href="/#/2fa/enter";return}throw new Error((d&&(d.error||d.message))||"Invalid email or password.")}
+      var auth=res.d.authentication||res.d;
+      if(auth&&auth.token){localStorage.setItem("token",auth.token);var ex=new Date();ex.setHours(ex.getHours()+8);document.cookie="token="+auth.token+"; expires="+ex.toUTCString()+"; path=/"}
+      if(auth&&auth.bid)sessionStorage.setItem("bid",auth.bid);
+      if(rem)localStorage.setItem("juice_email",em.value);else localStorage.removeItem("juice_email");
+      suc("Login successful! Redirecting...");
+      setTimeout(function(){window.location.href="/#/progress"},900)
+    })
+    .catch(function(e){err(e.message||"Login failed.")})
+    .finally(function(){loading(false)})
+};
+document.getElementById("gBtn").onclick=function(){
+  var u="https://accounts.google.com/o/oauth2/v2/auth",c="1005568560502-6hm16lef8oh46hr2d98vf2ohlnj4nfhq.apps.googleusercontent.com";
+  window.location.replace(u+"?client_id="+c+"&response_type=token&scope=email&redirect_uri="+encodeURIComponent(window.location.origin))
+};
+</script>
+</body>
+</html>

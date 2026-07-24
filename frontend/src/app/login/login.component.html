@@ -1,0 +1,117 @@
+<!--
+  ~ Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.
+  ~ SPDX-License-Identifier: MIT
+-->
+
+<div class="auth-page">
+  <div class="auth-card">
+
+    <!-- Branding -->
+    <div class="brand-header">
+      <img src="assets/public/images/JuiceShop_Logo.png" alt="Juice Shop Logo" class="brand-logo" />
+      <h1 class="brand-title">OWASP Juice Shop</h1>
+      <p class="brand-subtitle">Security Training Platform</p>
+    </div>
+
+    <!-- Section label -->
+    <div class="section-divider">
+      <div class="divider-line"></div>
+      <span class="divider-label">Sign In to Your Session</span>
+      <div class="divider-line"></div>
+    </div>
+
+    <!-- Session info banner -->
+    <div class="session-info-banner">
+      <mat-icon>info</mat-icon>
+      <span>Each account tracks its own challenge progress independently. Log in to see your personal results.</span>
+    </div>
+
+    <!-- Error display -->
+    @if (error) {
+      <div class="error-banner">
+        <mat-icon style="font-size:16px;height:16px;width:16px">error_outline</mat-icon>
+        <span>{{error}}</span>
+      </div>
+    }
+
+    <form class="form-container" id="login-form" (ngSubmit)="login()">
+
+      <mat-form-field color="accent" appearance="outline">
+        <mat-label translate>LABEL_EMAIL</mat-label>
+        <input id="email" #email name="email"
+          [formControl]="emailControl"
+          (focus)="this.error=null"
+          matInput placeholder=""
+          aria-label="Text field for the login email"
+        >
+        @if (emailControl.invalid) {
+          <mat-error translate>MANDATORY_EMAIL</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field color="accent" appearance="outline">
+        <mat-label translate>LABEL_PASSWORD</mat-label>
+        <input id="password" #password name="password"
+          [formControl]="passwordControl"
+          (focus)="this.error=null"
+          matInput placeholder="" [type]="hide ? 'password' : 'text'"
+          aria-label="Text field for the login password"
+        >
+        @if (hide) {
+          <button type="button" mat-icon-button matSuffix (click)="hide = !hide"
+            aria-label="Button to display the password"
+            matTooltip="{{ 'SHOW_PWD_TOOLTIP' | translate }}" matTooltipPosition="right">
+            <i class="fas fa-eye" aria-label="Eye"></i>
+          </button>
+        } @else {
+          <button type="button" mat-icon-button matSuffix (click)="hide = !hide"
+            aria-label="Button to hide the password"
+            matTooltip="{{ 'HIDE_PWD_TOOLTIP' | translate }}" matTooltipPosition="right">
+            <i class="fas fa-eye-slash" aria-label="Eye Slash"></i>
+          </button>
+        }
+        @if (passwordControl.invalid) {
+          <mat-error translate>MANDATORY_PASSWORD</mat-error>
+        }
+      </mat-form-field>
+
+      <div class="forgot-pw-row">
+        <a class="link-subtle" routerLink="/forgot-password" translate>FORGOT_PASSWORD</a>
+      </div>
+
+      <button
+        type="submit"
+        id="loginButton"
+        class="submit-btn"
+        [disabled]="!emailControl.value || !passwordControl.value"
+        mat-raised-button
+        aria-label="Login"
+      >
+        <mat-icon>exit_to_app</mat-icon>
+        {{'BTN_LOGIN' | translate}}
+      </button>
+
+      <mat-checkbox [formControl]="rememberMe" id="rememberMe" aria-label="Checkbox to stay logged in or not logged in">
+        {{'REMEMBER_ME' | translate}}
+      </mat-checkbox>
+
+      @if (!oauthUnavailable) {
+        <div class="oauth-divider">{{'LABEL_OR' | translate}}</div>
+        <button type="button" id="loginButtonGoogle"
+          mat-stroked-button
+          (click)="googleLogin()"
+          aria-label="Login with Google"
+          class="google-button"
+        >
+          <i class="fab fa-google fa-lg" style="margin-right:8px"></i> {{'BTN_GOOGLE_LOGIN' | translate}}
+        </button>
+      }
+
+    </form>
+
+    <div class="auth-footer">
+      Don't have an account? <a routerLink="/register" translate>NO_CUSTOMER</a>
+    </div>
+
+  </div>
+</div>

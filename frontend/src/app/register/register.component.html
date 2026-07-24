@@ -1,0 +1,156 @@
+<!--
+  ~ Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.
+  ~ SPDX-License-Identifier: MIT
+-->
+
+<div class="auth-page">
+  <div class="auth-card">
+
+    <!-- Branding -->
+    <div class="brand-header">
+      <img src="assets/public/images/JuiceShop_Logo.png" alt="Juice Shop Logo" class="brand-logo" />
+      <h1 class="brand-title">Create Your Account</h1>
+      <p class="brand-subtitle">OWASP Juice Shop — Security Training</p>
+    </div>
+
+    <!-- Section label -->
+    <div class="section-divider">
+      <div class="divider-line"></div>
+      <span class="divider-label">New Session Registration</span>
+      <div class="divider-line"></div>
+    </div>
+
+    <!-- Error display -->
+    @if (error) {
+      <div class="error-banner">
+        <mat-icon style="font-size:16px;height:16px;width:16px">error_outline</mat-icon>
+        <span>{{ error }}</span>
+      </div>
+    }
+
+    <form class="form-container" id="registration-form" (ngSubmit)="save()">
+
+      <mat-form-field appearance="outline" color="accent">
+        <mat-label translate>LABEL_EMAIL</mat-label>
+        <input id="emailControl" [formControl]="emailControl" (focus)="this.error=null" type="text" matInput
+          aria-label="Email address field">
+        @if (emailControl.invalid && emailControl.errors?.['required']) {
+          <mat-error translate>MANDATORY_EMAIL</mat-error>
+        }
+        @if (emailControl.invalid && emailControl.errors?.['email']) {
+          <mat-error translate>INVALID_EMAIL</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" color="accent">
+        <mat-label translate>LABEL_PASSWORD</mat-label>
+        <input #password id="passwordControl" [formControl]="passwordControl" (focus)="this.error=null"
+          type="password" matInput aria-label="Field for the password">
+        <mat-hint>
+          <i class="fas fa-exclamation-circle"></i>
+          <em class="hint-spacing">{{ 'INVALID_PASSWORD_LENGTH' | translate: {length: '5-40'} }}</em>
+        </mat-hint>
+        @if (passwordControl.invalid && passwordControl.errors?.['required']) {
+          <mat-error translate>MANDATORY_PASSWORD</mat-error>
+        }
+        @if (passwordControl.invalid && (passwordControl.errors?.['minlength'] || passwordControl.errors?.['maxlength'])) {
+          <mat-error translate [translateParams]="{length: '5-40'}">INVALID_PASSWORD_LENGTH</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" color="accent">
+        <mat-label translate>LABEL_PASSWORD_REPEAT</mat-label>
+        <input #repeatPassword id="repeatPasswordControl" [formControl]="repeatPasswordControl"
+          (focus)="this.error=null" type="password" matInput aria-label="Field to confirm the password">
+        @if (repeatPasswordControl.invalid && repeatPasswordControl.errors?.['required']) {
+          <mat-error translate>MANDATORY_PASSWORD_REPEAT</mat-error>
+        }
+        @if (repeatPasswordControl.invalid && repeatPasswordControl.errors?.['notSame']) {
+          <mat-error translate>PASSWORDS_NOT_MATCHING</mat-error>
+        }
+      </mat-form-field>
+
+      <div class="password-toggle-row">
+        <mat-slide-toggle #passwordInfoToggle [color]="passwordStrength.color">
+          {{'SHOW_PASSWORD_ADVICE' | translate}}
+        </mat-slide-toggle>
+      </div>
+      <app-password-strength #passwordStrength [password]="password.value"></app-password-strength>
+      @if (passwordInfoToggle.checked) {
+        <app-password-strength-info [passwordComponent]="passwordStrength"
+          [lowerCaseCriteriaMsg]="'LOWER_CASE_CRITERIA_MSG' | translate"
+          [upperCaseCriteriaMsg]="'UPPER_CASE_CRITERIA_MSG' | translate"
+          [digitsCriteriaMsg]="'DIGITS_CRITERIA_MSG' | translate"
+          [specialCharsCriteriaMsg]="'SPECIAL_CHARS_CRITERIA_MSG' | translate"
+          [minCharsCriteriaMsg]="'MIN_CHARS_CRITERIA_MSG' | translate:{value: 8}">
+        </app-password-strength-info>
+      }
+
+      <!-- Security section -->
+      <div class="security-section">
+        <div class="security-section-label">
+          <mat-icon>shield</mat-icon>
+          Account Recovery
+        </div>
+
+        <mat-form-field color="accent" appearance="outline">
+          <mat-label>{{'LABEL_SECURITY_QUESTION' | translate}}</mat-label>
+          <mat-select [formControl]="securityQuestionControl" placeholder="" [(value)]="selected"
+            (focus)="this.error=null" name="securityQuestion"
+            aria-label="Selection list for the security question">
+            @for (question of securityQuestions; track question.id) {
+              <mat-option [value]="question.id" class="mat-body-medium">
+                {{question.question}}
+              </mat-option>
+            }
+          </mat-select>
+          <mat-hint>
+            <i class="fas fa-exclamation-circle"></i>
+            <em class="hint-spacing" translate>CANNOT_BE_CHANGED_LATER</em>
+          </mat-hint>
+          @if (securityQuestionControl.invalid && securityQuestionControl.errors?.['required']) {
+            <mat-error translate>MANDATORY_SECURITY_QUESTION</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" color="accent">
+          <mat-label translate>SECURITY_ANSWER</mat-label>
+          <input id="securityAnswerControl" [formControl]="securityAnswerControl" (focus)="this.error=null"
+            type="text" matInput [placeholder]="'SECURITY_ANSWER_PLACEHOLDER' | translate"
+            aria-label="Field for the answer to the security question">
+          @if (securityAnswerControl.invalid && securityAnswerControl.errors?.['required']) {
+            <mat-error translate>MANDATORY_SECURITY_ANSWER</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field color="accent" appearance="outline">
+          <mat-label>Role</mat-label>
+          <mat-select [formControl]="roleControl" name="role" aria-label="Selection list for the role">
+            <mat-option value="student" class="mat-body-medium">🎓 Student</mat-option>
+            <mat-option value="customer" class="mat-body-medium">🛒 Customer</mat-option>
+            <mat-option value="admin" class="mat-body-medium">🔑 Admin</mat-option>
+          </mat-select>
+          @if (roleControl.invalid && roleControl.errors?.['required']) {
+            <mat-error>Role is mandatory</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <button type="submit"
+        id="registerButton"
+        class="submit-btn"
+        mat-raised-button
+        [disabled]="emailControl.invalid || passwordControl.invalid || repeatPasswordControl.invalid || securityQuestionControl.invalid || securityAnswerControl.invalid"
+        aria-label="Button to complete the registration">
+        <mat-icon>person_add</mat-icon>
+        {{'BTN_REGISTER' | translate}}
+      </button>
+
+    </form>
+
+    <div class="auth-footer">
+      Already have an account? <a routerLink="/login" translate>ALREADY_A_CUSTOMER</a>
+    </div>
+
+  </div>
+</div>

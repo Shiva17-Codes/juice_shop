@@ -1,0 +1,139 @@
+<!--
+  ~ Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.
+  ~ SPDX-License-Identifier: MIT
+-->
+
+<div class="progress-container">
+
+  <div class="progress-header">
+    <div class="header-left">
+      <div class="app-brand">
+        <img src="assets/public/images/JuiceShop_Logo.png" alt="Juice Shop" class="brand-logo" />
+        <span class="brand-name">OWASP Juice Shop</span>
+      </div>
+    </div>
+    <div class="header-right">
+      @if (isLoggedIn) {
+        <button mat-stroked-button class="logout-btn" (click)="logout()" id="progress-logout-btn">
+          <mat-icon>power_settings_new</mat-icon>
+          Logout
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (isLoading) {
+    <div class="loading-state">
+      <mat-progress-bar mode="indeterminate" color="accent"></mat-progress-bar>
+      <p class="loading-text">Loading your progress...</p>
+    </div>
+  }
+
+  @if (!isLoading && isLoggedIn) {
+    <div class="dashboard-grid">
+
+      <!-- Session Card -->
+      <mat-card class="session-card glass-card" appearance="outlined">
+        <mat-card-content>
+          <div class="session-header">
+            <div class="user-avatar">
+              <mat-icon class="avatar-icon">account_circle</mat-icon>
+            </div>
+            <div class="user-info">
+              <h2 class="user-email" id="progress-user-email">{{ userEmail }}</h2>
+              <span class="role-badge role-{{ roleColor }}" id="progress-role-badge">{{ roleLabel }}</span>
+            </div>
+          </div>
+          <mat-divider class="card-divider"></mat-divider>
+          <div class="session-note">
+            <mat-icon class="note-icon">lock</mat-icon>
+            <span>
+              @if (userRole === 'admin') {
+                You are viewing the <strong>global unified scoreboard</strong> — all challenge solves from all users are visible to you.
+              } @else {
+                Your scoreboard shows <strong>only your personal progress</strong>. Other users' solves are hidden from your view.
+              }
+            </span>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Score Summary Card -->
+      <mat-card class="score-card glass-card" appearance="outlined">
+        <mat-card-content>
+          <h3 class="card-title">
+            <mat-icon>emoji_events</mat-icon>
+            Challenge Progress
+          </h3>
+          <div class="score-numbers">
+            <span class="score-solved" id="progress-solved-count">{{ solvedChallenges }}</span>
+            <span class="score-divider">/</span>
+            <span class="score-total">{{ totalChallenges }}</span>
+          </div>
+          <p class="score-label">challenges solved</p>
+          <mat-progress-bar
+            class="progress-bar"
+            mode="determinate"
+            [value]="solvedPercent"
+            color="accent">
+          </mat-progress-bar>
+          <p class="progress-pct" id="progress-percent">{{ solvedPercent }}% complete</p>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Per Difficulty Breakdown -->
+      <mat-card class="difficulty-card glass-card" appearance="outlined">
+        <mat-card-content>
+          <h3 class="card-title">
+            <mat-icon>bar_chart</mat-icon>
+            By Difficulty
+          </h3>
+          @for (d of challengesByDifficulty; track d.difficulty) {
+            <div class="diff-row">
+              <div class="diff-stars">
+                @for (s of stars(d.difficulty); track $index) {
+                  <mat-icon class="star-icon">star</mat-icon>
+                }
+              </div>
+              <mat-progress-bar
+                class="diff-bar"
+                mode="determinate"
+                [value]="d.total > 0 ? (d.solved / d.total) * 100 : 0"
+                color="accent">
+              </mat-progress-bar>
+              <span class="diff-count">{{ d.solved }}/{{ d.total }}</span>
+            </div>
+          }
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Actions Card -->
+      <mat-card class="actions-card glass-card" appearance="outlined">
+        <mat-card-content>
+          <h3 class="card-title">
+            <mat-icon>open_in_new</mat-icon>
+            Quick Actions
+          </h3>
+          <div class="action-buttons">
+            <button mat-raised-button color="accent" class="action-btn" (click)="goToScoreBoard()" id="progress-scoreboard-btn">
+              <mat-icon>leaderboard</mat-icon>
+              View My Scoreboard
+            </button>
+            <button mat-stroked-button class="action-btn" routerLink="/search" id="progress-shop-btn">
+              <mat-icon>shopping_cart</mat-icon>
+              Go to Shop
+            </button>
+            @if (userRole === 'admin') {
+              <button mat-stroked-button class="action-btn admin-action" routerLink="/administration" id="progress-admin-btn">
+                <mat-icon>admin_panel_settings</mat-icon>
+                Admin Panel
+              </button>
+            }
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+    </div>
+  }
+
+</div>
